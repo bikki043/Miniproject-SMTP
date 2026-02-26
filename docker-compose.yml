@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  # 1. เว็บเซิร์ฟเวอร์ (PHP) สำหรับรันโค้ดส่งเมล
+  web:
+    build: .
+    container_name: php-app
+    ports:
+      - "8000:80"
+    volumes:
+      - ./web:/var/www/html
+    depends_on:
+      - db
+      - mailserver
+
+  # 2. ฐานข้อมูล (MySQL) ตามโครงสร้างที่คุณมี
+  db:
+    image: mysql:8.0
+    container_name: mysql-db
+    environment:
+      MYSQL_ROOT_PASSWORD: 1234
+      MYSQL_DATABASE: mydb
+    ports:
+      - 3306:3306
+    volumes:
+      - ./db:/var/lib/mysql
+
+  # 3. SMTP Server (Mailpit) - หัวใจของโจทย์ข้อ 1
+  mailserver:
+    image: axllent/mailpit
+    container_name: mail-testing
+    ports:
+      - "1025:1025"  # Port สำหรับส่ง SMTP (ที่โปรแกรมเราจะคุยด้วย)
+      - "8025:8025"  # Port สำหรับหน้าเว็บดูเมล (Dashboard)
